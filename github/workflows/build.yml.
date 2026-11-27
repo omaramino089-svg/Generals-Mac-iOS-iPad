@@ -1,0 +1,32 @@
+name: Build GeneralsX Zero Hour iOS IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: Initialize DXVK submodule
+        run: |
+          set -e
+          git submodule update --init references/dxvk || true
+
+      - name: Install build dependencies
+        run: |
+          set -e
+          brew install cmake ninja meson pkg-config
+
+      - name: Run project scripts and build
+        run: |
+          set -e
+          chmod +x fetch-moltenvk.sh stage-fonts.sh package-ios-zh.sh || true
+          ./fetch-moltenvk.sh
+          ./stage-fonts.sh
+          ./package-ios-zh.sh
